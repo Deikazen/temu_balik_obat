@@ -1,0 +1,7 @@
+Jenis: Penyakit
+Nama: Demam
+Pembahasan: Demam adalah kenaikan suhu tubuh, sering di atas 38 derajat Celsius, yang biasanya disebabkan infeksi virus atau bakteri. Demam adalah tanda tubuh sedang melawan infeksi.
+Gejala: Suhu tubuh tinggi, panas, menggigil, berkeringat, sakit kepala, nyeri otot, lemas, kehilangan nafsu makan, dan dehidrasi.
+Penyebab: Flu, pilek, infeksi tenggorokan, infeksi telinga, infeksi saluran kemih, radang paru, atau infeksi lain.
+Penanganan: Istirahat cukup dan minum banyak cairan. Obat penurun demam seperti parasetamol atau ibuprofen dapat menurunkan suhu tubuh. Segera ke dokter bila demam lebih dari tiga hari, suhu di atas 39,5 derajat Celsius, atau disertai leher kaku dan sesak napas.
+Sinonim: panas, meriang, suhu tinggi, demam

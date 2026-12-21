@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Loratadin
+Kategori: Antihistamin Non Sedatif
+Indikasi: Meredakan rinitis alergi, bersin, hidung tersumbat, mata berair, dan ruam kulit biduran menahun.
+Peringatan: Konsultasikan ke dokter bila memiliki gangguan hati atau ginjal.
+Sinonim: loratadine, allegra, alergi

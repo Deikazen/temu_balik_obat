@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Parasetamol (Asetaminofen)
+Kategori: Analgesik dan Antipiretik
+Indikasi: Meredakan demam, panas, sakit kepala, migrain, sakit gigi, nyeri otot, dan nyeri ringan akibat flu atau pilek.
+Peringatan: Jangan melebihi 4000 mg per hari. Hindari alkohol karena berisiko merusak hati.
+Sinonim: panadol, sanmol, penurun panas

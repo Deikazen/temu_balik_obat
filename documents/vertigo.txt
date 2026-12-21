@@ -1,0 +1,7 @@
+Jenis: Penyakit
+Nama: Vertigo
+Pembahasan: Vertigo adalah sensasi semu bahwa lingkungan atau tubuh berputar, disebabkan gangguan di telinga dalam atau pusat keseimbangan di otak.
+Gejala: Kepala berputar, pusing berputar, kehilangan keseimbangan, mual, muntah, berkeringat, telinga berdenging, dan sulit fokus melihat.
+Penyebab: Vertigo posisi paroksismal benigna (BPPV), labirinitis, penyakit Meniere, migrain, infeksi telinga dalam, atau cedera kepala.
+Penanganan: Berbaring di tempat aman dan hindari gerakan kepala mendadak. Obat seperti meklizin, betahistin, atau dimenhidrinat dapat meredakan gejala. Manuver Epley membantu BPPV. Segera ke dokter bila disertai pandangan ganda, bicara pelo, atau kelemahan.
+Sinonim: pusing berputar, keseimbangan, vertigo

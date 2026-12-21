@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Ibuprofen
+Kategori: Obat Anti Inflamasi Non Steroid (OAINS)
+Indikasi: Meredakan demam, peradangan, bengkak, sakit kepala, nyeri gigi, nyeri haid, nyeri otot, nyeri punggung, dan nyeri sendi.
+Peringatan: Minum setelah makan untuk mencegah iritasi lambung.
+Sinonim: proris, brufen, anti nyeri, anti radang

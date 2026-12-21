@@ -1,0 +1,7 @@
+Jenis: Penyakit
+Nama: Diabetes Melitus
+Pembahasan: Diabetes adalah penyakit kronis yang ditandai kadar gula darah tinggi karena pankreas menghasilkan terlalu sedikit insulin (tipe 1) atau tubuh tidak merespons insulin dengan baik (tipe 2).
+Gejala: Sering haus, sering buang air kecil, cepat lapar, berat badan turun tanpa sebab, lemas, pandangan kabur, luka sulit sembuh, dan kesemutan di tangan atau kaki.
+Penyebab: Diabetes tipe 1 bersifat autoimun. Diabetes tipe 2 berkaitan dengan riwayat keluarga, kelebihan berat badan, kurang aktivitas fisik, pola makan tidak sehat, dan usia.
+Penanganan: Pola makan sehat, olahraga teratur, pemantauan gula darah, dan obat seperti metformin. Diabetes tipe 1 memerlukan suntik insulin. Konsultasikan ke dokter.
+Sinonim: kencing manis, gula darah, glukosa, diabetes

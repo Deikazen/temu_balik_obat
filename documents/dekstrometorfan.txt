@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Dekstrometorfan
+Kategori: Antitusif (Penekan Batuk)
+Indikasi: Meredakan batuk kering dan iritasi tenggorokan akibat radang ringan saluran napas, sakit tenggorokan, atau flu.
+Peringatan: Jangan dikombinasikan dengan obat resep golongan MAOI.
+Sinonim: dextromethorphan, obat batuk kering

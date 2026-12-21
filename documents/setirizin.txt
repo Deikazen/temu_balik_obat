@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Setirizin
+Kategori: Antihistamin
+Indikasi: Meredakan gejala alergi seperti bersin, hidung meler, mata gatal dan berair, demam jerami, serta biduran atau gatal alergi.
+Peringatan: Dapat menyebabkan kantuk ringan.
+Sinonim: cetirizine, alergi, biduran

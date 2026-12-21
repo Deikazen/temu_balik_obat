@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Loperamid
+Kategori: Antidiare
+Indikasi: Mengatasi gejala diare akut, diare saat bepergian, kram perut, dan buang air besar cair.
+Peringatan: Jaga asupan cairan dan gunakan oralit.
+Sinonim: loperamide, diare, mencret

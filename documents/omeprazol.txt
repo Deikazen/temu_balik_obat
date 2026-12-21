@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Omeprazol
+Kategori: Penghambat Pompa Proton (PPI)
+Indikasi: Mengobati nyeri lambung, asam lambung naik, penyakit refluks gastroesofagus (GERD), maag, dan tukak lambung akibat asam lambung berlebih.
+Peringatan: Bukan untuk meredakan nyeri lambung yang datang tiba-tiba.
+Sinonim: omeprazole, maag, asam lambung, mag

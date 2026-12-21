@@ -1,0 +1,6 @@
+Jenis: Obat
+Nama: Guaifenesin
+Kategori: Ekspektoran
+Indikasi: Membantu mengencerkan dahak dan lendir di saluran napas untuk meredakan batuk berdahak serta melegakan dada.
+Peringatan: Minum banyak air saat mengonsumsi obat ini.
+Sinonim: batuk berdahak, pengencer dahak
