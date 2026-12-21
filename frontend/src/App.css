@@ -165,6 +165,12 @@ button[type="submit"]:disabled {
   margin-top: 8px;
   font-size: 0.82rem;
   color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+
+.examples strong {
+  color: var(--ink);
 }
 
 .chip {

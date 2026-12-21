@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-const EXAMPLES = ['demam', 'gula darah', 'pusing berputar', 'asam lambung']
+// shortcut: daftar topik statis, perbarui manual bila isi documents/ berubah
+const TOPIK = [
+  ['Obat', ['dekstrometorfan', 'guaifenesin', 'ibuprofen', 'loperamid', 'loratadin', 'omeprazol', 'parasetamol', 'setirizin']],
+  ['Penyakit', ['demam', 'diabetes melitus', 'vertigo']],
+  ['Jurnal', ['kombinasi obat flu', 'DAGUSIBU']],
+  ['Sinonim umum', ['panas', 'kencing manis', 'asam lambung', 'pusing berputar', 'alergi', 'diare', 'batuk berdahak']],
+]
 const KOSONG = 'Tidak ada dokumen yang memiliki kemiripan (skor 0.0000) dengan query tersebut.'
 
 async function api(path, options) {
@@ -172,19 +178,27 @@ function SearchPanel() {
         </button>
       </form>
       <div className="examples">
-        Contoh:{' '}
-        {EXAMPLES.map((example) => (
-          <button
-            type="button"
-            className="chip"
-            key={example}
-            onClick={() => {
-              setQuery(example)
-              search(example)
-            }}
-          >
-            {example}
-          </button>
+        <p className="hint">
+          Topik yang tersedia di dokumen (klik untuk mencari). Sumber data terbatas, jadi kueri di luar
+          topik berikut tidak akan menemukan dokumen relevan:
+        </p>
+        {TOPIK.map(([label, items]) => (
+          <div key={label}>
+            <strong>{label}:</strong>{' '}
+            {items.map((item) => (
+              <button
+                type="button"
+                className="chip"
+                key={item}
+                onClick={() => {
+                  setQuery(item)
+                  search(item)
+                }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
         ))}
       </div>
 
