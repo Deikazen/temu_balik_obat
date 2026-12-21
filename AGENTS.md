@@ -32,7 +32,7 @@ Backend is run from `backend/`; frontend from `frontend/`; CLI and scripts from 
 - Frontend lint: `cd frontend; npm run lint`
 - Run CLI: `.\venv\Scripts\python.exe main.py` (from repo root; menu-driven, blocks on `input()`, no CLI flags)
 - Regenerate sample docs (offline, 8 Indonesian drug + 3 Indonesian disease files): `.\venv\Scripts\python.exe scripts\create_sample_docs.py` (from repo root)
-- Deps: Python `requirements.txt` (`nltk`, `requests`, `Sastrawi`, `fastapi`, `uvicorn`, `pypdf`, `python-docx`), existing `venv/` is Python 3.13 from `D:\DevTools\miniconda3`; Node 22 + npm 10, `frontend/node_modules` installed
+- Deps: Python `requirements.txt` (`nltk`, `Sastrawi`, `fastapi`, `uvicorn`, `pypdf`, `python-docx`), existing `venv/` is Python 3.13 from `D:\DevTools\miniconda3`; Node 22 + npm 10, `frontend/node_modules` installed
 - No Python test suite. Sanity-check a change from repo root with e.g.:
   `.\venv\Scripts\python.exe -c "from backend.preprocessor import TextPreprocessor; print(TextPreprocessor().process_document('Demam tinggi dan menggigil')['stem_counts'])"`
 
@@ -49,5 +49,4 @@ Backend is run from `backend/`; frontend from `frontend/`; CLI and scripts from 
 - `STOP_WORDS` is resolved at import time: NLTK corpus lookup → `nltk.download("stopwords")` → hardcoded fallback set.
 - VSM weight is `tf * (log10(N/df) + 1)`; query terms absent from the corpus IDF are ignored; results are sorted by cosine similarity rounded to 4 decimals.
 - `read_file` resolves the requested relative path and rejects paths outside the active directory; unsupported extensions are ignored by `list_files`. The CLI menu `[5]` changes the directory only in memory; the web server always uses `documents/` (recursive) and file changes trigger an index rebuild on the next search.
-- `scripts/fetch_openfda_docs.py` writes English FDA labels — they won't match the Indonesian pipeline; don't mix its output into `documents/txt/`.
 - Keep user-facing strings and comments in Indonesian to match existing code.

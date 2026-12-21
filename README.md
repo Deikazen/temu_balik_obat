@@ -183,8 +183,6 @@ Untuk membuat ulang 11 dokumen contoh di `documents/txt/`:
 python scripts/create_sample_docs.py
 ```
 
-Jangan mencampur output `scripts/fetch_openfda_docs.py` ke `documents/txt/` karena berbahasa Inggris dan tidak cocok dengan pipeline bahasa Indonesia.
-
 ## Struktur Folder
 
 ```

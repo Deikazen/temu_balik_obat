@@ -1,7 +1,7 @@
 import hashlib
 import os
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from docx import Document
 from pypdf import PdfReader
@@ -31,7 +31,7 @@ class DocumentFileManager:
     def set_directory(self, new_directory: str) -> None:
         self.directory = new_directory
 
-    def list_files(self, extension: Optional[str] = None) -> List[Dict[str, object]]:
+    def list_files(self) -> List[Dict[str, object]]:
         """Menampilkan daftar file yang didukung (rekursif) beserta ukuran filenya."""
         if not os.path.isdir(self.directory):
             return []
@@ -39,10 +39,7 @@ class DocumentFileManager:
         files_info = []
         for root, _dirs, fnames in os.walk(self.directory):
             for fname in fnames:
-                lower = fname.lower()
-                if extension and not lower.endswith(extension):
-                    continue
-                if not extension and not lower.endswith(SUPPORTED_EXTENSIONS):
+                if not fname.lower().endswith(SUPPORTED_EXTENSIONS):
                     continue
                 full_path = os.path.join(root, fname)
                 rel_path = os.path.relpath(full_path, self.directory).replace(os.sep, "/")
@@ -88,10 +85,10 @@ class DocumentFileManager:
         cache_file.write_text(text, encoding="utf-8")
         return text
 
-    def load_all_documents(self, extension: Optional[str] = None) -> Dict[str, str]:
+    def load_all_documents(self) -> Dict[str, str]:
         """Memuat seluruh dokumen dalam direktori ke dalam dictionary {filename: isi_teks}."""
         corpus: Dict[str, str] = {}
-        for item in self.list_files(extension=extension):
+        for item in self.list_files():
             fname = str(item["filename"])
             corpus[fname] = self.read_file(fname)
         return corpus

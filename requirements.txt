@@ -1,5 +1,4 @@
 nltk>=3.8.1
-requests>=2.31.0
 Sastrawi>=1.0.1
 fastapi>=0.168.0
 uvicorn>=0.58.0

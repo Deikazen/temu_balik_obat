@@ -132,7 +132,6 @@ class TextPreprocessor:
         stem_counts = dict(Counter(stemmed).most_common())
 
         return {
-            "original_text": text,
             "case_folded": folded,
             "tokens": tokens,
             "filtered_tokens": filtered,
@@ -140,5 +139,4 @@ class TextPreprocessor:
             "stemmed_tokens": stemmed,
             "stem_counts": stem_counts,
             "unique_stem_total": len(stem_counts),
-            "total_stemmed_words": len(stemmed),
         }

@@ -13,7 +13,6 @@ class DocumentSimilarityResult:
     matched_stems: List[str]
     dot_product: float
     doc_norm: float
-    query_norm: float
     cosine_similarity: float
 
 
@@ -111,7 +110,6 @@ class VSMSearchEngine:
                     matched_stems=matched,
                     dot_product=round(dot_product, 4),
                     doc_norm=round(doc_norm, 4),
-                    query_norm=round(query_norm, 4),
                     cosine_similarity=round(similarity, 4),
                 )
             )
