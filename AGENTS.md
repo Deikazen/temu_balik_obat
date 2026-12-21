@@ -2,33 +2,39 @@
 
 ## Overview
 
-Small information-retrieval app (Indonesian UI, no README/tests/linter/CI): "Temu Balik Informasi Rekomendasi Obat". Loads Indonesian drug/disease `.txt` documents, runs Indonesian stopword removal + Sastrawi stemming (Nazief & Adriani algorithm), ranks documents against a query with TF-IDF VSM cosine similarity.
+Small information-retrieval app (Indonesian UI, no README/tests/linter/CI for Python): "Temu Balik Informasi Rekomendasi Obat". Loads Indonesian drug/disease `.txt` documents, runs Indonesian stopword removal + Sastrawi stemming (Nazief & Adriani algorithm), ranks documents against a query with TF-IDF VSM cosine similarity.
 
 Layout:
-- `backend/` — all logic: `file_manager.py`, `preprocessor.py`, `vsm_engine.py`, plus `server.py` (stdlib HTTP server + JSON API, serves the UI)
-- `frontend/` — static UI: `index.html`, `style.css`, `app.js` (vanilla JS, no build step, no CDN)
-- `main.py` — old CLI frontend over the same `backend/` modules
-- `documents/` — active `.txt` corpus; `scripts/create_sample_docs.py` regenerates it
+- `backend/` — all logic: `file_manager.py`, `preprocessor.py`, `vsm_engine.py`, plus `main.py` (FastAPI app `app`, run as `uvicorn main:app --reload` from inside `backend/`; serves built UI from `frontend/dist`, interactive docs at `/docs`)
+- `frontend/` — React 19 + Vite 8 app (`npm`), no other UI framework: `src/App.jsx` (components `FileList`, `DocumentPanel`, `SearchPanel`), `src/App.css`, `src/index.css`; `vite.config.js` proxies `/api` to the Python backend during dev
+- root `main.py` — old CLI frontend over the same `backend/` modules (different from `backend/main.py`)
+- `documents/` — active `.txt` corpus at repo root; `scripts/create_sample_docs.py` regenerates it
+- `ARCHITECTURE.md` — simple ASCII architecture & flow diagrams (keep in sync if components/endpoints change)
 
 `.github/modernize/` is tool harness runtime, not project CI; ignore it.
 
 ## Commands
 
-Run everything from the repo root: `backend.server` imports `backend.*`, and `documents/` is relative to CWD.
+Backend is run from `backend/`; frontend from `frontend/`; CLI and scripts from repo root.
 
-- Run web UI: `.\venv\Scripts\python.exe -m backend.server` → open http://127.0.0.1:8000 (also works via `python backend\server.py`)
-- Run CLI: `.\venv\Scripts\python.exe main.py` (menu-driven, blocks on `input()`, no CLI flags)
-- Regenerate sample docs (offline, 8 Indonesian drug + 3 Indonesian disease files): `.\venv\Scripts\python.exe scripts\create_sample_docs.py`
-- Deps: `requirements.txt` (`nltk`, `requests`, `Sastrawi`); existing `venv/` is Python 3.13 created from `D:\DevTools\miniconda3`
-- No test suite. Sanity-check a change with e.g.:
+- Backend (terminal 1): `cd backend` then `..\venv\Scripts\uvicorn.exe main:app --reload` (or `uvicorn main:app --reload` after activating `venv`) → http://127.0.0.1:8000. Never run it from repo root — module `main:app` only resolves inside `backend/`.
+- Frontend dev (terminal 2): `cd frontend` then `npm run dev` → open http://localhost:5173 (Vite proxies `/api` to http://127.0.0.1:8000)
+- Production UI: `cd frontend; npm run build`, then run backend → open http://127.0.0.1:8000 (serves `frontend/dist`; no copy step)
+- Frontend lint: `cd frontend; npm run lint`
+- Run CLI: `.\venv\Scripts\python.exe main.py` (from repo root; menu-driven, blocks on `input()`, no CLI flags)
+- Regenerate sample docs (offline, 8 Indonesian drug + 3 Indonesian disease files): `.\venv\Scripts\python.exe scripts\create_sample_docs.py` (from repo root)
+- Deps: Python `requirements.txt` (`nltk`, `requests`, `Sastrawi`, `fastapi`, `uvicorn`), existing `venv/` is Python 3.13 from `D:\DevTools\miniconda3`; Node 22 + npm 10, `frontend/node_modules` installed
+- No Python test suite. Sanity-check a change from repo root with e.g.:
   `.\venv\Scripts\python.exe -c "from backend.preprocessor import TextPreprocessor; print(TextPreprocessor().process_document('Demam tinggi dan menggigil')['stem_counts'])"`
 
 ## Architecture & gotchas
 
+- `backend/main.py` adds the repo root to `sys.path` before importing `backend.*`, and resolves `DOCUMENTS_DIR` / `FRONTEND_DIR` from `ROOT = Path(__file__).parent.parent` so the server works with `backend/` as CWD. Don't change those paths back to CWD-relative.
 - Flow: `DocumentFileManager` (`backend/file_manager.py`) lists/reads `*.txt` from the active directory → `TextPreprocessor` (`backend/preprocessor.py`) → `VSMSearchEngine` (`backend/vsm_engine.py`), which builds its index in `__init__` from `{filename: content}`. `VSMSearchEngine(documents, preprocessor=...)` accepts a shared preprocessor.
 - Pipeline is Indonesian: NLTK `stopwords("indonesian")` (negations `tidak`, `bukan`, `jangan`, `tanpa`, `belum` deliberately kept out of the stopword set) and `Sastrawi` (`StemmerFactory().create_stemmer()`, Nazief & Adriani). Don't hand-roll a stemmer; Sastrawi is the dependency for this.
-- Sastrawi is slow on first use (~40 ms/unique word, ~10 s for the 11-file sample corpus) but its `CachedStemmer` caches stems per word. Reuse one `TextPreprocessor` instance; never construct one per document/query. `server.py` creates a module-level preprocessor, builds the VSM index once at startup (`get_engine()`), and rebuilds only when file names/sizes/mtimes change.
-- Web API in `backend/server.py`: `GET /api/files`, `GET /api/file?name=`, `POST /api/preprocess {filename}`, `POST /api/search {query}` (JSON, errors as `{"error": ...}` with 400/404). Static files are served from `frontend/`.
+- Sastrawi is slow on first use (~40 ms/unique word, ~10 s for the 11-file sample corpus) but its `CachedStemmer` caches stems per word. Reuse one `TextPreprocessor` instance; never construct one per document/query. `backend/main.py` creates a module-level preprocessor, builds the VSM index during FastAPI lifespan startup (`get_engine()`), and rebuilds only when file names/sizes/mtimes change.
+- Web API in `backend/main.py` (FastAPI, sync `def` routes so Sastrawi runs in the threadpool): `GET /api/files`, `GET /api/file?name=`, `POST /api/preprocess {filename}`, `POST /api/search {query}`. Errors are normalized by an HTTPException handler to `{"error": ...}` with 400/404 because the frontend reads `data.error`. Static files are mounted from `frontend/dist` at `/` only if that folder exists at import time — run `npm run build` after changing React code, or use the Vite dev server. Don't replace FastAPI with a stdlib server; don't mount static at `/` before the API routes.
+- Frontend keeps all API calls in `src/App.jsx` (small `api()` helper); no router, no state library, no CSS framework. Keep UI strings in Indonesian.
 - Documents carry `Jenis:` (Obat/Penyakit) and `Sinonim:` lines; synonyms are indexed as ordinary terms, which is how `panas` matches `demam.txt` and `kencing manis` matches `diabetes.txt`. Add synonyms there instead of building a thesaurus.
 - `case_folding` lowercases then keeps only `[a-z\s]` (digits like `39,5` and non-Latin removed).
 - `STOP_WORDS` is resolved at import time: NLTK corpus lookup → `nltk.download("stopwords")` → hardcoded fallback set.

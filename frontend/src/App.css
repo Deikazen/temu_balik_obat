@@ -12,18 +12,6 @@
   --error-bg: #fef2f2;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.5;
-}
-
 header {
   background: linear-gradient(135deg, #1e3a8a, #2563eb);
   color: #fff;
@@ -114,7 +102,6 @@ header h1 {
   border-radius: 7px;
   background: transparent;
   color: var(--ink);
-  font: inherit;
   font-size: 0.88rem;
   text-align: left;
   cursor: pointer;
@@ -146,7 +133,7 @@ header h1 {
   padding: 9px 12px;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
-  font: inherit;
+  font-size: 1rem;
 }
 
 .search-form input:focus {
@@ -160,7 +147,7 @@ button[type="submit"] {
   border-radius: 7px;
   background: var(--brand);
   color: #fff;
-  font: inherit;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -188,7 +175,6 @@ button[type="submit"]:disabled {
   border-radius: 999px;
   background: #f8fafc;
   color: #334155;
-  font: inherit;
   font-size: 0.8rem;
   cursor: pointer;
 }
@@ -334,10 +320,6 @@ table.kv td {
   font-size: 0.82rem;
 }
 
-.step .value.mono-plain {
-  font-family: inherit;
-}
-
 .pair {
   display: inline-block;
   margin: 2px 6px 2px 0;
@@ -347,13 +329,4 @@ table.kv td {
   color: #92400e;
   font-family: Consolas, monospace;
   font-size: 0.8rem;
-}
-
-.pair.unchanged {
-  background: #e5e7eb;
-  color: #374151;
-}
-
-.hidden {
-  display: none !important;
 }

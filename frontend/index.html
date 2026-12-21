@@ -1,90 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Temu Balik Informasi Rekomendasi Obat</title>
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-  <header>
-    <h1>Temu Balik Informasi Rekomendasi Obat</h1>
-    <p class="subtitle">Stemming Nazief &amp; Adriani (Sastrawi) &middot; TF-IDF VSM Cosine Similarity</p>
-  </header>
-
-  <main class="layout">
-    <aside class="panel files-panel">
-      <h2>Daftar File <span id="file-count" class="badge"></span></h2>
-      <p class="hint">Klik file untuk membaca isi dan melihat hasil preprocessing.</p>
-      <ul id="file-list" class="file-list"></ul>
-    </aside>
-
-    <section class="content">
-      <div class="panel">
-        <h2>Cari Dokumen (Query)</h2>
-        <form id="search-form" class="search-form">
-          <input id="query-input" type="text" placeholder="contoh: demam dan sakit kepala" autocomplete="off">
-          <button type="submit">Cari</button>
-        </form>
-        <div class="examples">
-          Contoh:
-          <button type="button" class="chip" data-query="demam">demam</button>
-          <button type="button" class="chip" data-query="gula darah">gula darah</button>
-          <button type="button" class="chip" data-query="pusing berputar">pusing berputar</button>
-          <button type="button" class="chip" data-query="asam lambung">asam lambung</button>
-        </div>
-        <p id="search-error" class="error hidden"></p>
-
-        <div id="search-result" class="hidden">
-          <div id="recommendation" class="recommendation"></div>
-
-          <h3>1. Preprocessing Query</h3>
-          <table class="kv" id="query-prep"></table>
-          <div id="query-tfidf" class="chips"></div>
-
-          <h3>2. Hasil Perhitungan Kemiripan (VSM - Cosine Similarity) ke Setiap Dokumen</h3>
-          <div class="table-wrap">
-            <table class="data-table" id="result-table">
-              <thead>
-                <tr>
-                  <th>Rank</th>
-                  <th>Nama File</th>
-                  <th>Dot (q&middot;d)</th>
-                  <th>||d||</th>
-                  <th>Cosine Sim</th>
-                  <th>Kata Dasar Cocok</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel hidden" id="doc-panel">
-        <h2 id="doc-title">Isi Dokumen</h2>
-        <pre id="doc-content" class="doc-content"></pre>
-
-        <h3>Hasil Preprocessing</h3>
-        <div class="steps" id="prep-steps"></div>
-
-        <h3>Daftar Kata Dasar &amp; Jumlah Kemunculan <span id="stem-total" class="badge"></span></h3>
-        <div class="table-wrap">
-          <table class="data-table" id="stem-table">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Kata Dasar (Stem)</th>
-                <th>Jumlah</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script src="/app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Temu Balik Informasi Rekomendasi Obat</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
