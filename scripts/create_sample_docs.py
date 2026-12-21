@@ -122,7 +122,7 @@ SAMPLE_DISEASES = {
 }
 
 
-def generate_documents(output_dir: str = "documents") -> None:
+def generate_documents(output_dir: str = "documents/txt") -> None:
     os.makedirs(output_dir, exist_ok=True)
     all_docs = {**SAMPLE_MEDICINES, **SAMPLE_DISEASES}
     for filename, content in all_docs.items():

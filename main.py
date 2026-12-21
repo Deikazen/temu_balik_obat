@@ -131,7 +131,7 @@ def main():
                 print("Query tidak boleh kosong.")
                 continue
 
-            engine = VSMSearchEngine(documents=corpus)
+            engine = VSMSearchEngine(documents=corpus, preprocessor=preprocessor)
             search_output = engine.search_all_documents(query)
             q_prep = search_output["query_preprocessing"]
 

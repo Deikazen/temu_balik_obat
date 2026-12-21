@@ -3,7 +3,7 @@ import re
 import requests
 
 
-def fetch_openfda_to_txt(limit: int = 30, output_dir: str = "documents") -> None:
+def fetch_openfda_to_txt(limit: int = 30, output_dir: str = "documents/txt") -> None:
     os.makedirs(output_dir, exist_ok=True)
     url = (
         "https://api.fda.gov/drug/label.json"

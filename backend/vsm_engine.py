@@ -21,8 +21,6 @@ class VSMSearchEngine:
     def __init__(self, documents: Dict[str, str], preprocessor: TextPreprocessor = None):
         self.documents = documents
         self.preprocessor = preprocessor or TextPreprocessor()
-        self.doc_stems: Dict[str, List[str]] = {}
-        self.doc_tf: Dict[str, Counter] = {}
         self.idf: Dict[str, float] = {}
         self.doc_tfidf: Dict[str, Dict[str, float]] = {}
         self.doc_norms: Dict[str, float] = {}
@@ -34,23 +32,31 @@ class VSMSearchEngine:
         total_docs = len(self.documents)
         df_counter: Counter = Counter()
 
-        # 1. Preprocessing seluruh dokumen & hitung Term Frequency (TF) + Document Frequency (DF)
+        # Preprocess tiap dokumen sekali; kumpulkan token unik untuk diisi stem-nya.
+        filtered_by_doc: Dict[str, List[str]] = {}
+        unique_tokens = set()
         for fname, content in self.documents.items():
-            processed = self.preprocessor.process_document(content)
-            stems: List[str] = processed["stemmed_tokens"]  # type: ignore
-            self.doc_stems[fname] = stems
-            tf_counts = Counter(stems)
-            self.doc_tf[fname] = tf_counts
+            folded = self.preprocessor.case_folding(content)
+            filtered = self.preprocessor.filter_stopwords(
+                self.preprocessor.tokenize(folded))
+            filtered_by_doc[fname] = filtered
+            unique_tokens.update(filtered)
+        self.preprocessor.warm_stems(unique_tokens)
 
-            for unique_term in tf_counts.keys():
-                df_counter[unique_term] += 1
+        # 1. Hitung Term Frequency (TF) + Document Frequency (DF)
+        tf_by_doc: Dict[str, Counter] = {}
+        for fname, filtered in filtered_by_doc.items():
+            _, stems = self.preprocessor.stem_tokens(filtered)
+            tf_counts = Counter(stems)
+            tf_by_doc[fname] = tf_counts
+            df_counter.update(tf_counts.keys())
 
         # 2. Hitung Inverse Document Frequency: IDF(t) = log10(N / df(t)) + 1
         for term, df_val in df_counter.items():
             self.idf[term] = math.log10(total_docs / df_val) + 1.0
 
         # 3. Hitung vektor bobot TF-IDF dan panjang vektor (Euclidean norm) tiap dokumen
-        for fname, tf_counts in self.doc_tf.items():
+        for fname, tf_counts in tf_by_doc.items():
             tfidf_vec: Dict[str, float] = {}
             sum_squares = 0.0
 

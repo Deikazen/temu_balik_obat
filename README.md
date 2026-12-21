@@ -1,10 +1,10 @@
 # Temu Balik Informasi Rekomendasi Obat
 
-Aplikasi temu balik informasi berbahasa Indonesia untuk mencari dokumen obat dan penyakit yang relevan dengan query pengguna. Dokumen `.txt` diproses dengan case folding, tokenizing, filtering stopword bahasa Indonesia (NLTK), dan stemming Sastrawi (algoritma Nazief & Adriani), lalu diperingkat memakai TF-IDF VSM dan cosine similarity.
+Aplikasi temu balik informasi berbahasa Indonesia untuk mencari dokumen obat dan penyakit yang relevan dengan query pengguna. Dokumen `.txt`, `.pdf`, dan `.docx` diekstrak teksnya lalu diproses dengan case folding, tokenizing, filtering stopword bahasa Indonesia (NLTK), dan stemming Sastrawi (algoritma Nazief & Adriani), lalu diperingkat memakai TF-IDF VSM dan cosine similarity.
 
 - **Backend:** Python + FastAPI + Uvicorn
 - **Frontend:** React 19 + Vite 8
-- **Korpus:** 11 dokumen contoh di `documents/` (8 obat + 3 penyakit)
+- **Korpus:** semua file `.txt`, `.pdf`, dan `.docx` di dalam `documents/` dibaca rekursif (subfolder `txt/` berisi dokumen contoh, `pdf/` dan `doc/` berisi jurnal PDF/DOCX yang diekstrak teksnya)
 
 Diagram lengkap dan alur lihat dokumen ada di [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -30,15 +30,14 @@ Diagram lengkap dan alur lihat dokumen ada di [ARCHITECTURE.md](ARCHITECTURE.md)
  │                       │   │                       │            │                    │
  │ - case folding        │   │ - TF & DF             │            │ - list file        │
  │ - tokenizing          │   │ - IDF = log10(N/df)+1 │            │ - baca isi file    │
- │ - filtering stopword  │   │ - bobot TF-IDF        │            │ - muat semua .txt  │
+ │ - filtering stopword  │   │ - bobot TF-IDF        │            │ - muat txt/pdf/doc │
  │ - stemming Sastrawi   │   │ - cosine similarity   │            │                    │
  │   (Nazief & Adriani)  │   │ - ranking dokumen     │            │                    │
  └───────────┬───────────┘   └───────────────────────┘            └─────────┬──────────┘
              │                                                             │
              ▼                                                             ▼
-    NLTK stopwords(indonesian)                                    documents/*.txt
-    + Sastrawi (algoritma Nazief & Adriani)                       11 dokumen contoh
-                                                                  (obat + penyakit)
+    NLTK stopwords(indonesian)                         documents/{txt,pdf,doc}/*
+    + Sastrawi (algoritma Nazief & Adriani)           (ekstraksi teks + 11 contoh)
 ```
 
 ### Alur Pencarian (Query → Kemiripan)
@@ -77,8 +76,9 @@ uvicorn main:app --reload  (dijalankan dari folder backend/)
 lifespan startup
         │
         ├─ cek frontend/dist → kalau ada, mount sebagai file statis di "/"
-        ├─ ambil semua documents/*.txt (DocumentFileManager)
-        └─ bangun indeks VSM sekali (VSMSearchEngine)
+        ├─ ambil semua documents/**/*.{txt,pdf,docx} (DocumentFileManager)
+        ├─ bangun indeks VSM sekali (VSMSearchEngine)
+        │       └─ ekstrak teks PDF/DOCX & warm-up stem Sastrawi (cache di .cache/)
                 └─ kalau isi documents/ berubah → indeks dibangun ulang saat query berikutnya
 ```
 
@@ -177,13 +177,13 @@ python main.py
 
 ## Regenerasi Dokumen Contoh (opsional)
 
-Untuk membuat ulang 11 dokumen contoh di `documents/`:
+Untuk membuat ulang 11 dokumen contoh di `documents/txt/`:
 
 ```bash
 python scripts/create_sample_docs.py
 ```
 
-Jangan mencampur output `scripts/fetch_openfda_docs.py` ke `documents/` karena berbahasa Inggris dan tidak cocok dengan pipeline bahasa Indonesia.
+Jangan mencampur output `scripts/fetch_openfda_docs.py` ke `documents/txt/` karena berbahasa Inggris dan tidak cocok dengan pipeline bahasa Indonesia.
 
 ## Struktur Folder
 
@@ -193,11 +193,14 @@ temu_balik_obat/
 │   ├── main.py           # endpoint /api/* dan serve frontend/dist
 │   ├── preprocessor.py   # case folding, tokenizing, filtering, stemming
 │   ├── vsm_engine.py     # TF-IDF + cosine similarity
-│   └── file_manager.py   # baca daftar & isi file .txt
+│   └── file_manager.py   # baca daftar & isi file .txt/.pdf/.docx
 ├── frontend/             # UI React + Vite
 │   ├── src/App.jsx       # FileList, DocumentPanel, SearchPanel
 │   └── vite.config.js    # proxy /api → http://127.0.0.1:8000
-├── documents/            # korpus dokumen .txt (obat & penyakit)
+├── documents/            # semua dokumen dibaca rekursif
+│   ├── txt/              # dokumen contoh .txt (obat & penyakit)
+│   ├── pdf/              # sumber jurnal PDF (diekstrak teksnya)
+│   └── doc/              # sumber jurnal DOCX (diekstrak teksnya)
 ├── scripts/              # generator dokumen contoh
 ├── main.py               # CLI lama (opsional)
 ├── requirements.txt      # dependensi Python
@@ -208,7 +211,7 @@ temu_balik_obat/
 
 | Method | Endpoint | Keterangan |
 |--------|----------|------------|
-| GET | `/api/files` | Daftar file dokumen `.txt` |
+| GET | `/api/files` | Daftar file dokumen `.txt`/`.pdf`/`.docx` |
 | GET | `/api/file?name=` | Isi satu dokumen |
 | POST | `/api/preprocess` | Hasil preprocessing sebuah dokumen (`{filename}`) |
 | POST | `/api/search` | Pencarian & ranking dokumen (`{query}`) |
@@ -216,6 +219,6 @@ temu_balik_obat/
 ## Troubleshooting
 
 - **`Error loading ASGI app. Could not import module "main"`** — backend dijalankan dari root repo. Masuk dulu ke folder `backend/` (`cd backend`), baru jalankan `uvicorn main:app --reload`.
-- **Pencarian pertama terasa lambat (±10 detik)** — normal; Sastrawi membangun cache stem untuk seluruh korpus saat indeks pertama kali dibuat. Pencarian berikutnya cepat.
-- **Perubahan pada `documents/` tidak muncul** — backend membangun ulang indeks otomatis saat nama/ukuran/waktu file berubah, jadi pastikan file berekstensi `.txt` dan berada di folder `documents/`.
+- **Indeks pertama terasa lambat (beberapa menit)** — normal; backend mengekstrak teks semua PDF/DOCX lalu melakukan warm-up stem Sastrawi secara paralel. Hasil ekstraksi dan cache stem disimpan di folder `.cache/` (tidak ikut git), sehingga start berikutnya cepat. Hapus `.cache/` bila ingin membangun ulang dari nol.
+- **Perubahan pada `documents/` tidak muncul** — backend membangun ulang indeks otomatis saat nama/ukuran/waktu file berubah, jadi pastikan file berekstensi `.txt`, `.pdf`, atau `.docx` dan berada di dalam `documents/` (boleh di subfolder).
 - **Halaman UI kosong di http://127.0.0.1:8000** — `frontend/dist` belum dibangun atau backend dijalankan sebelum build. Jalankan `npm run build` di folder `frontend/`, lalu restart backend.

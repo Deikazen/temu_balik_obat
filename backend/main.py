@@ -1,5 +1,6 @@
 import os
 import sys
+import threading
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -27,19 +28,21 @@ preprocessor = TextPreprocessor()
 
 _engine = None
 _engine_signature = None
+_engine_lock = threading.Lock()
 
 
 def get_engine():
     """Bangun ulang indeks VSM hanya bila isi folder dokumen berubah."""
     global _engine, _engine_signature
-    files = file_manager.list_files()
-    signature = tuple(
-        (f["filename"], f["size_bytes"], os.path.getmtime(f["path"])) for f in files)
-    if _engine is None or signature != _engine_signature:
-        corpus = {f["filename"]: file_manager.read_file(f["filename"]) for f in files}
-        _engine = VSMSearchEngine(corpus, preprocessor=preprocessor) if corpus else None
-        _engine_signature = signature
-    return _engine
+    with _engine_lock:
+        files = file_manager.list_files()
+        signature = tuple(
+            (f["filename"], f["size_bytes"], os.path.getmtime(f["path"])) for f in files)
+        if _engine is None or signature != _engine_signature:
+            corpus = {f["filename"]: file_manager.read_file(f["filename"]) for f in files}
+            _engine = VSMSearchEngine(corpus, preprocessor=preprocessor) if corpus else None
+            _engine_signature = signature
+        return _engine
 
 
 @asynccontextmanager
@@ -51,8 +54,9 @@ async def lifespan(_app: FastAPI):
         print(f"Folder '{file_manager.directory}' kosong. Jalankan dulu: "
               "python scripts/create_sample_docs.py")
     else:
-        print("Menyiapkan indeks dokumen (Sastrawi)...")
-        get_engine()
+        # Indeks dibangun di latar belakang agar server & UI langsung bisa dipakai.
+        print("Menyiapkan indeks dokumen (Sastrawi) di latar belakang...")
+        threading.Thread(target=get_engine, name="vsm-index", daemon=True).start()
     yield
 
 
@@ -82,7 +86,7 @@ def list_files():
 def read_file(name: str = ""):
     try:
         content = file_manager.read_file(name)
-    except (FileNotFoundError, OSError) as exc:
+    except (FileNotFoundError, OSError, ValueError) as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     return {"filename": name, "content": content}
 
@@ -91,7 +95,7 @@ def read_file(name: str = ""):
 def preprocess(payload: PreprocessRequest):
     try:
         content = file_manager.read_file(payload.filename)
-    except (FileNotFoundError, OSError) as exc:
+    except (FileNotFoundError, OSError, ValueError) as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     return preprocessor.process_document(content)
 

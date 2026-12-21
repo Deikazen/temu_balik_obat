@@ -30,9 +30,9 @@ Aplikasi temu balik informasi rekomendasi obat: **Frontend React** → **Backend
 └───────────┬───────────┘   └───────────────────────┘            └─────────┬──────────┘
             │                                                             │
             ▼                                                             ▼
-   NLTK stopwords(indonesian)                                    documents/*.txt
-   + Sastrawi (algoritma Nazief & Adriani)                       11 dokumen contoh
-                                                                 (obat + penyakit)
+   NLTK stopwords(indonesian)                                    documents/{txt,pdf,doc}/*
+   + Sastrawi (algoritma Nazief & Adriani)                       11 dokumen contoh + jurnal PDF/DOCX
+                                                                 (hasil ekstraksi teks)
 ```
 
 ## 2. Alur Pencarian (Query → Kemiripan)
@@ -85,8 +85,9 @@ uvicorn main:app --reload  (dijalankan dari folder backend/)
 lifespan startup
         │
         ├─ cek frontend/dist → kalau ada, mount sebagai file statis di "/"
-        ├─ ambil semua documents/*.txt (DocumentFileManager)
-        └─ bangun indeks VSM sekali (VSMSearchEngine)
+        ├─ ambil semua documents/**/*.{txt,pdf,docx} (DocumentFileManager)
+        ├─ bangun indeks VSM sekali (VSMSearchEngine)
+        │       └─ ekstrak teks PDF/DOCX & warm-up stem Sastrawi (cache di .cache/)
                 └─ kalau isi documents/ berubah → indeks dibangun ulang saat query berikutnya
 ```
 
@@ -98,12 +99,16 @@ datmin_temu_balik/
 │   ├── main.py           # FastAPI app (endpoint /api/*)
 │   ├── preprocessor.py   # case folding, tokenizing, filtering, stemming
 │   ├── vsm_engine.py     # TF-IDF + cosine similarity
-│   └── file_manager.py   # baca daftar & isi file .txt
+│   └── file_manager.py   # baca daftar & isi file .txt/.pdf/.docx
 ├── frontend/             # UI React + Vite
 │   ├── src/App.jsx       # FileList, DocumentPanel, SearchPanel
 │   ├── src/App.css
 │   └── vite.config.js    # proxy /api → http://127.0.0.1:8000
-├── documents/            # korpus dokumen .txt (obat & penyakit)
+├── documents/            # semua dokumen dibaca rekursif
+│   ├── txt/              # dokumen contoh .txt (obat & penyakit)
+│   ├── pdf/              # sumber jurnal PDF (diekstrak teksnya)
+│   └── doc/              # sumber jurnal DOCX (diekstrak teksnya)
+├── .cache/               # cache ekstraksi teks & stem Sastrawi (dibuat otomatis, tidak ikut git)
 ├── scripts/              # generator dokumen contoh
 ├── main.py               # CLI lama (opsional)
 └── requirements.txt      # dependensi Python
