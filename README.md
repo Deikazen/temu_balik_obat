@@ -6,7 +6,81 @@ Aplikasi temu balik informasi berbahasa Indonesia untuk mencari dokumen obat dan
 - **Frontend:** React 19 + Vite 8
 - **Korpus:** 11 dokumen contoh di `documents/` (8 obat + 3 penyakit)
 
-Diagram arsitektur dan alur data ada di [ARCHITECTURE.md](ARCHITECTURE.md).
+Diagram lengkap dan alur lihat dokumen ada di [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Arsitektur Sistem
+
+```text
+┌──────────────────────────────┐          ┌────────────────────────────────────┐
+│         FRONTEND             │          │             BACKEND                │
+│  React + Vite (port 5173)    │  HTTP    │   FastAPI + Uvicorn (port 8000)    │
+│  frontend/src/App.jsx        │  /api    │   backend/main.py                  │
+│                              │ ───────► │                                    │
+│   - FileList  (daftar file)  │  JSON    │   GET  /api/files                  │
+│   - DocumentPanel (isi +     │ ◄─────── │   GET  /api/file?name=             │
+│     hasil preprocessing)     │          │   POST /api/preprocess             │
+│   - SearchPanel (query +     │          │   POST /api/search                 │
+│     hasil kemiripan)         │          │                                    │
+└──────────────────────────────┘          └──────────────────┬─────────────────┘
+                                                             │ memanggil
+         ┌────────────────────────────┬───────────────────────┴──────────────┐
+         ▼                            ▼                                      ▼
+ ┌───────────────────────┐   ┌───────────────────────┐            ┌────────────────────┐
+ │ backend/preprocessor  │   │ backend/vsm_engine    │            │ backend/file_manager│
+ │                       │   │                       │            │                    │
+ │ - case folding        │   │ - TF & DF             │            │ - list file        │
+ │ - tokenizing          │   │ - IDF = log10(N/df)+1 │            │ - baca isi file    │
+ │ - filtering stopword  │   │ - bobot TF-IDF        │            │ - muat semua .txt  │
+ │ - stemming Sastrawi   │   │ - cosine similarity   │            │                    │
+ │   (Nazief & Adriani)  │   │ - ranking dokumen     │            │                    │
+ └───────────┬───────────┘   └───────────────────────┘            └─────────┬──────────┘
+             │                                                             │
+             ▼                                                             ▼
+    NLTK stopwords(indonesian)                                    documents/*.txt
+    + Sastrawi (algoritma Nazief & Adriani)                       11 dokumen contoh
+                                                                  (obat + penyakit)
+```
+
+### Alur Pencarian (Query → Kemiripan)
+
+```text
+User ketik query, mis. "demam"
+        │
+        ▼
+POST /api/search { query: "demam" }
+        │
+        ▼
+TextPreprocessor.process_document(query)
+        │
+        ├─ 1. Case Folding   : "demam"
+        ├─ 2. Tokenizing     : ["demam"]
+        ├─ 3. Filtering      : buang stopword bahasa Indonesia
+        └─ 4. Stemming       : Sastrawi → ["demam"]
+        │
+        ▼
+VSMSearchEngine.search_all_documents(query)
+        │
+        ├─ vektor query  : bobot TF × IDF korpus, norm ||q||
+        ├─ tiap dokumen  : dot(q·d) ÷ (||q|| × ||d||) = cosine similarity
+        └─ urutkan skor dari tertinggi
+        │
+        ▼
+JSON hasil  ──►  React: rekomendasi utama + tabel ranking semua dokumen
+```
+
+### Alur Data Saat Backend Start
+
+```text
+uvicorn main:app --reload  (dijalankan dari folder backend/)
+        │
+        ▼
+lifespan startup
+        │
+        ├─ cek frontend/dist → kalau ada, mount sebagai file statis di "/"
+        ├─ ambil semua documents/*.txt (DocumentFileManager)
+        └─ bangun indeks VSM sekali (VSMSearchEngine)
+                └─ kalau isi documents/ berubah → indeks dibangun ulang saat query berikutnya
+```
 
 ## Prasyarat
 
